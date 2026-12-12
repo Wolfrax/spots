@@ -134,50 +134,26 @@ config file for SMTP info use the following syntax:
 
 ## Client/Server
 
-Use nginx as proxy server with the following added to the nginx conf file
+Deployment on the Raspberry Pis (configuration files live in the separate RPi repository and are symlinked into `/etc`):
 
-    location /spots {
-    try_files $uri $uri/ $uri/index.html $uri.html @spots;
-    }
+* rpi3 runs two systemd services: `adsb_radar` (`radar.py`, as root, needs the USB dongle) and `adsb_emitter`
+  (Flask through Gunicorn, `gunicorn -b :8080 emitter:app` in `radar/`)
+* rpi3 nginx serves the static web client from `client/` and proxies `/spots/` to the emitter on port 8080,
+  so `http://rpi3.local/` works on the LAN
+* rpi1 (the public nginx) forwards `https://www.viltstigen.se/adsb/` to rpi3 nginx and `/spots/*` to the emitter
 
-    location @spots {
-        proxy_pass http://rpi3.local:8080;
-        proxy_redirect     off;
-        proxy_set_header   Host $host;
-        proxy_set_header   X-Real-IP $remote_addr;
-        proxy_set_header   X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header   X-Forwarded-Host $server_name;
-    }
-
-So, nginx will forward any http requests to spots (e.g. `http://www.viltstigen.se/spots`) to 
-`http://rpi3.local:8080` (spots runs on rpi3-node). Restart nginx to capture updates through
-
-    $ sudo /etc/init.d/nginx restart
-    $ /etc/init.d/nginx status
-
-Flask is running using Gunicorn, listening on port 8080, see `emitter.py` and `spots_emitter.conf` for details.
-Use `supervisor` to control processes running as daemons.
-
-    $ sudo ln -s /home/pi/app/spots/spots_emitter.conf /etc/supervisor/conf.d/spots_emitter.conf
-    $ sudo ln -s /home/pi/app/spots/radar.conf /etc/supervisor/conf.d/radar.conf
-    $ sudo supervisorctl reread
-    $ sudo supervisorctl update
-    $ sudo supervisorctl status
-    
 The flask application communicates with the radar application (that listen on port 5051) through a simple text
-protocol, see files `emitter.py` and `server.py`
+protocol, see files `emitter.py` and `server.py`. Endpoints: `/spots/data`, `/spots/statistics`, `/spots/flight_db`
+and `/spots/logfile`. After changing `emitter.py`, restart it with `sudo systemctl restart adsb_emitter`.
 
 The web client is a single static page, `client/index.html` (with `app.js` and `app.css`): a live Leaflet/OpenStreetMap
 map with aircraft, trails and range rings, a sortable aircraft table, receiver statistics, flight counts and the log.
-It only uses the emitter endpoints above, so no backend change is needed. Public URL: `https://www.viltstigen.se/adsb/`.
-The previous page, `client/spots.html` (bootstrap, jQuery and Highcharts), is still available as the "Classic view".
+Public URL: `https://www.viltstigen.se/adsb/`.
 
 To work on the client locally against live data, run `python3 tools/dev_server.py` and open `http://localhost:8099/`:
 it serves `client/` and forwards `/spots/*` to the emitter on rpi3. Deploy with `git pull` on rpi3 (static files, no restart).
 
-The original view:
-
-![preamble](spots.png)
+![spots web client](spots.png)
 
 ## What's next?
 
