@@ -148,6 +148,9 @@ and `/spots/logfile`. After changing `emitter.py`, restart it with `sudo systemc
 
 The web client is a single static page, `client/index.html` (with `app.js` and `app.css`): a live Leaflet/OpenStreetMap
 map with aircraft, trails and range rings, a sortable aircraft table, receiver statistics, flight counts and the log.
+Aircraft type, registration, airline, usual route and a photo are looked up from the browser (`client/lookup.js`)
+using [adsbdb.com](https://www.adsbdb.com/) and [Planespotters.net](https://www.planespotters.net/) (free, no key);
+results are cached in the browser's localStorage (aircraft and photos 30 days, routes 1 day).
 Public URL: `https://www.viltstigen.se/adsb/`.
 
 To work on the client locally against live data, run `python3 tools/dev_server.py` and open `http://localhost:8099/`:

@@ -10,7 +10,7 @@
   </script>
   <link rel="shortcut icon" href="https://www.viltstigen.se/favicon.png">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
-  <link rel="stylesheet" href="app.css?v=1">
+  <link rel="stylesheet" href="app.css?v=2">
 </head>
 <body>
 
@@ -54,10 +54,12 @@
           <thead>
           <tr>
             <th data-sort="call_sign">Flight</th>
-            <th data-sort="squawk" class="hide-sm">Squawk</th>
+            <th data-sort="route" class="hide-sm">Route</th>
+            <th data-sort="type" class="hide-sm">Type</th>
+            <th data-sort="squawk" class="hide-md">Squawk</th>
             <th data-sort="altitude" class="num">Alt&nbsp;m</th>
             <th data-sort="velocity" class="num">km/h</th>
-            <th data-sort="heading" class="num hide-sm">Hdg</th>
+            <th data-sort="heading" class="num hide-md">Hdg</th>
             <th data-sort="dist" class="num">Dist&nbsp;km</th>
             <th data-sort="signal_strength" class="num hide-md">Sig&nbsp;%</th>
             <th data-sort="timestamp" class="num">Seen</th>
@@ -99,6 +101,7 @@
         <h3 id="hdFlights">Flights</h3>
         <input type="search" id="flightSearch" placeholder="Search call sign…" autocomplete="off">
       </div>
+      <div class="flight-info" id="flightInfo" hidden></div>
       <div class="flights-grid" id="flightsDefault">
         <div><h4>Most frequent</h4><table class="data" id="tbTop"></table></div>
         <div><h4>Least frequent</h4><table class="data" id="tbBottom"></table></div>
@@ -118,11 +121,13 @@
   <footer class="footer">
     <span>Mats Melander ©</span>
     <a href="https://github.com/Wolfrax/spots">Source on GitHub</a>
+    <span>Aircraft and routes: <a href="https://www.adsbdb.com/">adsbdb.com</a> · Photos: <a href="https://www.planespotters.net/">Planespotters.net</a></span>
   </footer>
 </main>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highcharts/11.4.8/highcharts.js"></script>
-<script src="app.js?v=1"></script>
+<script src="lookup.js?v=2"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>
