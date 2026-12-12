@@ -25,3 +25,7 @@ spots.egg-info/
 tox.ini
 
 
+# Tracker database (SQLite + WAL files)
+*.db
+*.db-wal
+*.db-shm

@@ -141,6 +141,9 @@ Deployment on the Raspberry Pis (configuration files live in the separate RPi re
 * rpi3 nginx serves the static web client from `client/` and proxies `/spots/` to the emitter on port 8080,
   so `http://rpi3.local/` works on the LAN
 * rpi1 (the public nginx) forwards `https://www.viltstigen.se/adsb/` to rpi3 nginx and `/spots/*` to the emitter
+* rpi3 also runs `adsb_tracker` (`radar/tracker.py`, Python 3): it polls the radar once a second and stores every
+  new aircraft position in `radar/spots_tracks.db` (SQLite) as raw positions (kept 90 days) and as a density grid
+  per day and altitude band (kept forever), for heatmaps of flight corridors. Log: `radar/spots_tracker.log`
 
 The flask application communicates with the radar application (that listen on port 5051) through a simple text
 protocol, see files `emitter.py` and `server.py`. Endpoints: `/spots/data`, `/spots/statistics`, `/spots/flight_db`
