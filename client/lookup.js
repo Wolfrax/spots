@@ -93,7 +93,8 @@ window.SpotsLookup = (function () {
     function request(key, url, parse, ttl, urgent) {
         var v = load(key);
         if (v !== undefined) return v;
-        if (pending[key] || (failedUntil[key] && now() < failedUntil[key])) return undefined;
+        if (pending[key]) return undefined;
+        if (failedUntil[key] && now() < failedUntil[key]) return null;     // failed: show as unavailable until retry
         pending[key] = true;
         var job = {key: key, url: url, parse: parse, ttl: ttl};
         if (urgent) queue.unshift(job); else queue.push(job);
@@ -153,7 +154,7 @@ window.SpotsLookup = (function () {
         onUpdate: function (fn) { listeners.push(fn); },
         isAirlineCallsign: isAirlineCallsign,
 
-        // Each returns the cached value (object, or null for "not found") or undefined while loading.
+        // Each returns the cached value (object; null for "not found" or a failed request) or undefined while loading.
         aircraft: function (hex, urgent) {
             hex = String(hex || '').toLowerCase();
             if (!/^[0-9a-f]{6}$/.test(hex)) return null;
