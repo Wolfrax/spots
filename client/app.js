@@ -738,6 +738,14 @@
 
     $('optTrails').addEventListener('change', function () { updateMap(state.aircraft); });
 
+    // Heatmap of flight corridors (heat.js), off by default
+    var heat = window.SpotsHeat ? SpotsHeat.create({map: map, bar: $('heatBar'), colorFn: altColor, pageLink: true}) : null;
+    $('optHeat').addEventListener('change', function () {
+        if (!heat) return;
+        if (this.checked) heat.enable(); else heat.disable();
+        setTimeout(function () { map.invalidateSize(); }, 0);
+    });
+
     // ── Start ─────────────────────────────────────────────────────
     Highcharts.setOptions({lang: {thousandsSep: ','}, accessibility: {enabled: false}});
     buildLegend();

@@ -129,6 +129,32 @@ table.data tbody tr:hover { background: #f8fafc; }
 .ring-label { background: none; border: none; box-shadow: none; color: var(--accent); font-size: 10px; font-weight: 600; padding: 0; }
 .ring-label::before { display: none; }
 
+/* ── Heatmap (heat.js) ───────────────────────────────────────── */
+.toggle-heat { color: var(--accent); font-weight: 600; }
+.heat-bar { padding: .55rem 1rem; border-bottom: 1px solid var(--border); background: #f8fafc; font-size: .78rem; }
+.heat-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .6rem; }
+.heat-label { color: var(--muted); margin-left: .4rem; }
+.heat-label:first-child { margin-left: 0; }
+.pill-group { display: inline-flex; gap: .25rem; }
+.pill { font: inherit; font-size: .75rem; padding: .15rem .65rem; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; }
+.pill:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+.pill.active { background: var(--accent-soft); border-color: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.pill:disabled { opacity: .4; cursor: not-allowed; }
+.heat-band { font: inherit; font-size: .75rem; padding: .15rem .3rem; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); }
+.heat-page { margin-left: auto; }
+.heat-status { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem 1rem; margin-top: .4rem; color: var(--muted); }
+.heat-legend { display: inline-flex; align-items: center; gap: .35rem; }
+.heat-scale { width: 90px; height: 7px; border-radius: 4px; }
+.heat-error { color: #b91c1c; }
+.airport-label { background: rgba(255,255,255,.9); border: 1px solid #0f172a; border-radius: 3px; box-shadow: none; padding: 0 3px; font-size: 10px; font-weight: 700; color: #0f172a; }
+.airport-label::before { display: none; }
+
+/* Full-screen heatmap page */
+body.fullmap { height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+body.fullmap .heat-bar { background: var(--surface); }
+body.fullmap #map { flex: 1; min-height: 0; }
+body.fullmap .nav-link { font-size: .85rem; }
+
 /* ── Tabs ────────────────────────────────────────────────────── */
 .tabs { display: flex; border-bottom: 1px solid var(--border); padding: 0 .5rem; }
 .tab { background: none; border: none; border-bottom: 2px solid transparent; padding: .8rem 1rem; font: inherit; font-size: .875rem; font-weight: 500; color: var(--muted); cursor: pointer; }

@@ -10,7 +10,7 @@
   </script>
   <link rel="shortcut icon" href="https://www.viltstigen.se/favicon.png">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
-  <link rel="stylesheet" href="app.css?v=3">
+  <link rel="stylesheet" href="app.css?v=4">
 </head>
 <body>
 
@@ -40,7 +40,9 @@
         <div class="legend" id="altLegend"></div>
         <label class="toggle"><input type="checkbox" id="optTrails" checked> Trails</label>
         <label class="toggle"><input type="checkbox" id="optFollow"> Follow selected</label>
+        <label class="toggle toggle-heat"><input type="checkbox" id="optHeat"> Heatmap</label>
       </div>
+      <div class="heat-bar" id="heatBar" hidden></div>
       <div id="map"></div>
     </div>
 
@@ -120,14 +122,17 @@
 
   <footer class="footer">
     <span>Mats Melander ©</span>
+    <a href="heatmap.html">Flight corridor heatmap</a>
     <a href="https://github.com/Wolfrax/spots">Source on GitHub</a>
     <span>Aircraft and routes: <a href="https://www.adsbdb.com/">adsbdb.com</a> · Photos: <a href="https://www.planespotters.net/">Planespotters.net</a></span>
   </footer>
 </main>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.heat/0.2.0/leaflet-heat.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highcharts/11.4.8/highcharts.js"></script>
 <script src="lookup.js?v=3"></script>
-<script src="app.js?v=3"></script>
+<script src="heat.js?v=4"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>

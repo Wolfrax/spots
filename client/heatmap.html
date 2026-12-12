@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Spots · Flight corridors</title>
+  <link rel="shortcut icon" href="https://www.viltstigen.se/favicon.png">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
+  <link rel="stylesheet" href="app.css?v=4">
+</head>
+<body class="fullmap">
+
+<header class="topnav">
+  <div class="logo">Spots <span>ADS-B</span></div>
+  <div class="subtitle">Flight corridors heard from Viltstigen 3, Lund</div>
+  <div class="nav-right">
+    <a class="nav-link" href="./">← Live view</a>
+  </div>
+</header>
+
+<div class="heat-bar" id="heatBar"></div>
+<div id="map"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.heat/0.2.0/leaflet-heat.js"></script>
+<script src="heat.js?v=4"></script>
+<script>
+  (function () {
+    var RX = [55.732727, 13.172479];
+    var map = L.map('map', {worldCopyJump: true}).setView(RX, 8);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 18,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+    }).addTo(map);
+    L.circleMarker(RX, {radius: 5, color: '#fff', weight: 2, fillColor: '#0f172a', fillOpacity: 1})
+      .bindTooltip('Receiver – Viltstigen 3, Lund').addTo(map);
+
+    // Same altitude colours as the live map
+    var STOPS = [[0, [22, 163, 74]], [2500, [8, 145, 178]], [6000, [37, 99, 235]], [9000, [124, 58, 237]], [12500, [192, 38, 211]]];
+    function altColor(alt) {
+      if (alt === null || alt === undefined) return '#94a3b8';
+      for (var i = 1; i < STOPS.length; i++) {
+        if (alt <= STOPS[i][0]) {
+          var f = Math.max(0, (alt - STOPS[i - 1][0]) / (STOPS[i][0] - STOPS[i - 1][0]));
+          return 'rgb(' + STOPS[i - 1][1].map(function (v, k) { return Math.round(v + f * (STOPS[i][1][k] - v)); }).join(',') + ')';
+        }
+      }
+      return 'rgb(' + STOPS[STOPS.length - 1][1].join(',') + ')';
+    }
+
+    SpotsHeat.create({map: map, bar: document.getElementById('heatBar'), colorFn: altColor}).enable();
+  })();
+</script>
+</body>
+</html>

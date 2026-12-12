@@ -1,8 +1,10 @@
 #!/usr/bin/env python
 
-from flask import Flask
+from flask import Flask, request
 import socket
 import datetime
+import json
+import heatdata
 
 
 __author__ = 'Wolfrax'
@@ -65,6 +67,34 @@ def ws_log():
     with open('spots.log', 'r') as f:
         log = f.read()
     return log
+
+
+TRACKS_DB = 'spots_tracks.db'   # written by tracker.py
+
+
+def _json_or_error(fn):
+    try:
+        body, status = json.dumps(fn(), separators=(',', ':')), 200
+    except heatdata.NoData as e:
+        body, status = json.dumps({'error': str(e)}), 404
+    except Exception as e:
+        print "{} Heatmap err: {}".format(datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"), e)
+        body, status = json.dumps({'error': 'heatmap data unavailable'}), 500
+    return app.response_class(body, status=status, content_type='application/json')
+
+
+@app.route("/spots/heatmap")
+def spots_heatmap():
+    # ?days=7 (0 = all) &band=all|low|mid|high
+    return _json_or_error(lambda: heatdata.heatmap(TRACKS_DB, request.args.get('days', 7, type=int),
+                                                   request.args.get('band', 'all')))
+
+
+@app.route("/spots/tracks")
+def spots_tracks():
+    # ?hours=24 (max 168) &band=all|low|mid|high
+    return _json_or_error(lambda: heatdata.tracks(TRACKS_DB, request.args.get('hours', 24, type=int),
+                                                  request.args.get('band', 'all')))
 
 
 if __name__ == "__main__":

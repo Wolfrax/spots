@@ -147,17 +147,22 @@ Deployment on the Raspberry Pis (configuration files live in the separate RPi re
 
 The flask application communicates with the radar application (that listen on port 5051) through a simple text
 protocol, see files `emitter.py` and `server.py`. Endpoints: `/spots/data`, `/spots/statistics`, `/spots/flight_db`
-and `/spots/logfile`. After changing `emitter.py`, restart it with `sudo systemctl restart adsb_emitter`.
+and `/spots/logfile`, plus two that read the tracker database through `radar/heatdata.py`:
+`/spots/heatmap?days=7&band=all` (density grid; `days=0` for all, `band` is `all`, `low` below 3,000 m,
+`mid` 3,000–8,000 m or `high` above 8,000 m) and `/spots/tracks?hours=24&band=all` (recent tracks, at most 168 hours). After changing `emitter.py`, restart it with `sudo systemctl restart adsb_emitter`.
 
 The web client is a single static page, `client/index.html` (with `app.js` and `app.css`): a live Leaflet/OpenStreetMap
 map with aircraft, trails and range rings, a sortable aircraft table, receiver statistics, flight counts and the log.
 Aircraft type, registration, airline, usual route and a photo are looked up from the browser (`client/lookup.js`)
 using [adsbdb.com](https://www.adsbdb.com/) and [Planespotters.net](https://www.planespotters.net/) (free, no key);
 results are cached in the browser's localStorage (aircraft and photos 30 days, routes 1 day).
+A heatmap of flight corridors (`client/heat.js`, Leaflet.heat) can be switched on in the live map (off by default)
+and has its own full-screen page, `client/heatmap.html`: density or individual tracks, by period and altitude band.
 Public URL: `https://www.viltstigen.se/adsb/`.
 
 To work on the client locally against live data, run `python3 tools/dev_server.py` and open `http://localhost:8099/`:
-it serves `client/` and forwards `/spots/*` to the emitter on rpi3. Deploy with `git pull` on rpi3 (static files, no restart).
+it serves `client/` and forwards `/spots/*` to the emitter on rpi3. With `--tracks-db <file>` it answers the heatmap
+endpoints from a local copy of the tracker database instead. Deploy with `git pull` on rpi3 (static files, no restart).
 
 ![spots web client](spots.png)
 

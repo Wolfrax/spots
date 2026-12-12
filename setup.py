@@ -9,7 +9,7 @@ setup(
     version=__version__,
     packages=find_packages(),
     data_files=[('', ['adsb-packet.png', 'spots.png', 'LICENSE.txt', 'README.md', 'README']),
-                ('client', ['index.html', 'app.js', 'app.css', 'lookup.js']),
+                ('client', ['index.html', 'heatmap.html', 'app.js', 'app.css', 'lookup.js', 'heat.js']),
                 ('radar', ['modes1.bin', 'spots_config.json', 'squitter.json'])],
     install_requires=['docutils>=0.3', 'Flask', 'pyrtlsdr', 'simplejson'],
     url='https://github.com/Wolfrax/spots',
