@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Spots · ADS-B at Viltstigen</title>
+  <script>
+    // Publicly served via rpi1 at /adsb; relative assets need the trailing slash.
+    if (/\/adsb$/.test(location.pathname)) location.replace(location.pathname + '/' + location.search + location.hash);
+  </script>
+  <link rel="shortcut icon" href="https://www.viltstigen.se/favicon.png">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
+  <link rel="stylesheet" href="app.css?v=1">
+</head>
+<body>
+
+<header class="topnav">
+  <div class="logo">Spots <span>ADS-B</span></div>
+  <div class="subtitle">1090 MHz receiver · Viltstigen 3, Lund</div>
+  <div class="nav-right">
+    <span id="liveBadge" class="badge badge-wait">Connecting…</span>
+    <div class="nav-meta" id="navMeta"></div>
+  </div>
+</header>
+
+<main class="page">
+
+  <section class="kpis">
+    <div class="kpi"><div class="kpi-label">Aircraft now</div><div class="kpi-value" id="kAircraft">–</div><div class="kpi-sub" id="kAircraftSub">&nbsp;</div></div>
+    <div class="kpi"><div class="kpi-label">Messages / s</div><div class="kpi-value" id="kMsgRate">–</div><div class="kpi-sub">decoded, valid CRC</div></div>
+    <div class="kpi"><div class="kpi-label">Preambles / s</div><div class="kpi-value" id="kPreRate">–</div><div class="kpi-sub" id="kCrc">&nbsp;</div></div>
+    <div class="kpi"><div class="kpi-label">Unique aircraft</div><div class="kpi-value" id="kIcao">–</div><div class="kpi-sub" id="kIcaoSub">ICAO addresses since start</div></div>
+    <div class="kpi"><div class="kpi-label">Flights seen</div><div class="kpi-value" id="kFlights">–</div><div class="kpi-sub" id="kFlightsSub">&nbsp;</div></div>
+  </section>
+
+  <section class="main-grid">
+    <div class="card map-card">
+      <div class="card-head">
+        <h2>Live map</h2>
+        <div class="legend" id="altLegend"></div>
+        <label class="toggle"><input type="checkbox" id="optTrails" checked> Trails</label>
+        <label class="toggle"><input type="checkbox" id="optFollow"> Follow selected</label>
+      </div>
+      <div id="map"></div>
+    </div>
+
+    <div class="card table-card">
+      <div class="card-head">
+        <h2>Aircraft</h2>
+        <span class="muted" id="tableInfo"></span>
+      </div>
+      <div class="table-wrap">
+        <table class="data" id="tbAircraft">
+          <thead>
+          <tr>
+            <th data-sort="call_sign">Flight</th>
+            <th data-sort="squawk" class="hide-sm">Squawk</th>
+            <th data-sort="altitude" class="num">Alt&nbsp;m</th>
+            <th data-sort="velocity" class="num">km/h</th>
+            <th data-sort="heading" class="num hide-sm">Hdg</th>
+            <th data-sort="dist" class="num">Dist&nbsp;km</th>
+            <th data-sort="signal_strength" class="num hide-md">Sig&nbsp;%</th>
+            <th data-sort="timestamp" class="num">Seen</th>
+          </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="detail" id="detail"><span class="muted">Select an aircraft in the table or on the map.</span></div>
+    </div>
+  </section>
+
+  <section class="card tabs-card">
+    <nav class="tabs">
+      <button class="tab active" data-tab="stats">Statistics</button>
+      <button class="tab" data-tab="flights">Flights</button>
+      <button class="tab" data-tab="log">Log</button>
+    </nav>
+
+    <div class="tab-panel active" id="tab-stats">
+      <div class="stats-grid">
+        <div>
+          <div class="panel-head">
+            <h3>Messages by downlink format</h3>
+            <label class="toggle"><input type="checkbox" id="optLog" checked> Log scale</label>
+          </div>
+          <div id="chartDF"></div>
+          <p class="muted small">Blue: formats that spots decodes. Grey: other formats, mostly noise that passed the CRC check.</p>
+        </div>
+        <div>
+          <h3>Receiver</h3>
+          <table class="kv" id="tbReceiver"></table>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="tab-flights">
+      <div class="panel-head">
+        <h3 id="hdFlights">Flights</h3>
+        <input type="search" id="flightSearch" placeholder="Search call sign…" autocomplete="off">
+      </div>
+      <div class="flights-grid" id="flightsDefault">
+        <div><h4>Most frequent</h4><table class="data" id="tbTop"></table></div>
+        <div><h4>Least frequent</h4><table class="data" id="tbBottom"></table></div>
+      </div>
+      <div id="flightsSearch" hidden><table class="data" id="tbSearch"></table></div>
+    </div>
+
+    <div class="tab-panel" id="tab-log">
+      <div class="panel-head">
+        <h3>Log file <span class="muted small">(newest first)</span></h3>
+        <button class="btn" id="btnLog">Reload</button>
+      </div>
+      <pre class="log" id="log">Loading…</pre>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <span>Mats Melander ©</span>
+    <a href="https://github.com/Wolfrax/spots">Source on GitHub</a>
+    <a href="spots.html">Classic view</a>
+  </footer>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highcharts/11.4.8/highcharts.js"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>

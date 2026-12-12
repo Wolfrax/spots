@@ -167,8 +167,15 @@ Use `supervisor` to control processes running as daemons.
 The flask application communicates with the radar application (that listen on port 5051) through a simple text
 protocol, see files `emitter.py` and `server.py`
 
-Using some html, bootstrap css and javascripts (jQuery and Highcharts), see files spots.html and spots.js, it is
-possible to get this view in a web browser.
+The web client is a single static page, `client/index.html` (with `app.js` and `app.css`): a live Leaflet/OpenStreetMap
+map with aircraft, trails and range rings, a sortable aircraft table, receiver statistics, flight counts and the log.
+It only uses the emitter endpoints above, so no backend change is needed. Public URL: `https://www.viltstigen.se/adsb/`.
+The previous page, `client/spots.html` (bootstrap, jQuery and Highcharts), is still available as the "Classic view".
+
+To work on the client locally against live data, run `python3 tools/dev_server.py` and open `http://localhost:8099/`:
+it serves `client/` and forwards `/spots/*` to the emitter on rpi3. Deploy with `git pull` on rpi3 (static files, no restart).
+
+The original view:
 
 ![preamble](spots.png)
 
