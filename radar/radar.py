@@ -251,7 +251,7 @@ class Radar(basic.ADSB, threading.Thread):
             # We create a simple persistent storage for counting of flights
             self.flight_db = FlightDB(basic.ADSB.cfg_flight_db_name)
             self.flight_db.dump()
-            self.flight_timer = basic.RepeatTimer(600, self.flight_db.dump(), "Radar flight DB timer")
+            self.flight_timer = basic.RepeatTimer(600, self.flight_db.dump, "Radar flight DB timer")
             self.flight_timer.start()
 
         self.blip_timer = basic.RepeatTimer(1, self._scan_blips, "Radar blip timer")
