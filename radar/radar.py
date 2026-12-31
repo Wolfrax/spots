@@ -212,10 +212,19 @@ class FlightDB:
         if os.path.isfile(self.loc):
             shutil.copy2(self.loc, self.loc_bck)  # Make a backup
 
-        self.lock.acquire()
-        with open(self.loc, 'wt') as f:
-            simplejson.dump(self.db, f, skipkeys=True, indent=4*' ')
-        self.lock.release()
+        # Hold the lock only for a snapshot. No indent and dumps(), not dump(): that uses the fast C encoder.
+        # Writing piece by piece takes minutes next to the busy radar thread, and blocks it.
+        with self.lock:
+            snapshot = dict(self.db, flights=dict(self.db['flights']))
+        text = simplejson.dumps(snapshot, skipkeys=True)
+
+        # Write to the side and rename, so that a power cut never leaves half a file
+        tmp = self.loc + ".tmp"
+        with open(tmp, 'wt') as f:
+            f.write(text)
+            f.flush()
+            os.fsync(f.fileno())
+        os.rename(tmp, self.loc)
 
 
 class Radar(basic.ADSB, threading.Thread):
