@@ -329,10 +329,11 @@ class Squitter(basic.ADSB):
 
         latitude = d_lat * (j + lat_cpr)
 
-        if CPR_NL(latitude) == 0:
-            d_lon = 360.0
+        # Number of longitude zones: NL for an even message, NL - 1 for an odd message
+        if self.odd_time == 0:
+            d_lon = 360.0 / max(CPR_NL(latitude), 1)
         else:
-            d_lon = 360.0 / CPR_NL(latitude)
+            d_lon = 360.0 / max(CPR_NL(latitude) - 1, 1)
 
         lon = float(self.data['longitude'])
         m = int(math.floor(lon / d_lon)) + int(math.floor((lon % d_lon) / d_lon - lon_cpr + 0.5))
